@@ -1,0 +1,4 @@
+project_id = "easwar-aidev"
+
+[functions.contact]
+verify_jwt = false

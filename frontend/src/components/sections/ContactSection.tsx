@@ -6,7 +6,8 @@ import { Reveal } from '../ui/Reveal';
 import { validateContact } from '../../utils/validate';
 import type { ContactErrors, ContactForm } from '../../utils/validate';
 
-const API = (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.DEV ? 'http://localhost:4000' : '');
+const SUPABASE_URL = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '').replace(/\/$/, '');
+const API = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/contact` : '';
 const INSTAGRAM = 'https://www.instagram.com/stormforge_tech';
 const InstagramIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
@@ -38,7 +39,7 @@ export const ContactSection: React.FC = () => {
       return;
     }
     try {
-      const res = await fetch(`${API}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, subject: 'Portfolio inquiry' }) });
+      const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, subject: 'Portfolio inquiry' }) });
       const data = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
       if (res.ok && data.success) { setStatus('success'); setNote(data.message ?? 'Message Sent.'); setForm(empty); }
       else { setStatus('error'); setNote(data.message ?? 'Could Not Send Your Message. Please Email Me Directly.'); }
