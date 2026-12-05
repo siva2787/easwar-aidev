@@ -29,7 +29,21 @@
   "hidden": [
     "arasumate"
   ],
-  "edits": {},
+  "edits": {
+    "j:Chief Executive Officer|Oct 2026": {
+      "period": "Oct 2026",
+      "role": "Founder",
+      "organization": "StormForge Technologies · Startup",
+      "location": "",
+      "description": "Leading StormForge Technologies, a startup that designs and delivers web and mobile applications for clients.",
+      "highlights": [
+        "Startup and entrepreneurship",
+        "Client-focused product delivery"
+      ],
+      "type": "industry",
+      "badgeColor": "#3b4df0"
+    }
+  },
   "order": {
     "projects": [
       "arasumate-v1l-1796455359504",
