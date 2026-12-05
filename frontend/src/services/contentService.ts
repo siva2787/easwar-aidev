@@ -3,7 +3,7 @@ import { FEATURED_PROJECTS, JOURNEY_MILESTONES } from '../data/portfolioData';
 import type { ProjectItem } from '../types/portfolio';
 
 export type Milestone = (typeof JOURNEY_MILESTONES)[number];
-export interface DynamicContent { projects: ProjectItem[]; journey: Milestone[]; hidden?: string[] }
+export interface DynamicContent { projects: ProjectItem[]; journey: Milestone[]; hidden?: string[]; edits?: Record<string, Record<string, unknown>>; order?: { projects?: string[]; journey?: string[] } }
 export const shot = (u: string) => `https://api.microlink.io/?url=${encodeURIComponent(u)}&screenshot=true&meta=false&embed=screenshot.url&viewport.width=1440&viewport.height=685`;
 export const journeyKey = (m: Milestone) => `${m.role}|${m.period}`;
 
@@ -18,7 +18,7 @@ const subs = new Set<(c: DynamicContent) => void>();
 
 const normalize = (d: unknown): DynamicContent => {
     const o = (d ?? {}) as Partial<DynamicContent>;
-    return { projects: Array.isArray(o.projects) ? o.projects : [], journey: Array.isArray(o.journey) ? o.journey : [], hidden: Array.isArray(o.hidden) ? o.hidden : [] };
+    return { projects: Array.isArray(o.projects) ? o.projects : [], journey: Array.isArray(o.journey) ? o.journey : [], hidden: Array.isArray(o.hidden) ? o.hidden : [], edits: o.edits && typeof o.edits === 'object' ? o.edits : {}, order: o.order && typeof o.order === 'object' ? o.order : {} };
 };
 
 const load = (): Promise<DynamicContent> => {
@@ -41,6 +41,32 @@ const load = (): Promise<DynamicContent> => {
     return pending;
 };
 
+const sortBy = <T,>(items: T[], keyOf: (t: T) => string, order?: string[]): T[] => {
+    if (!order?.length) return items;
+    const idx = new Map(order.map((k, i) => [k, i]));
+    return [...items].sort((a, b) => (idx.get(keyOf(a)) ?? 1e6) - (idx.get(keyOf(b)) ?? 1e6));
+};
+
+const ed = (d: DynamicContent, k: string) => (d.edits?.[k] ?? {}) as Record<string, unknown>;
+
+export const mergeProjects = (d: DynamicContent): ProjectItem[] => {
+    const h = d.hidden ?? [];
+    return sortBy(([
+        ...FEATURED_PROJECTS.map((p) => ({ ...p, ...ed(d, `p:${p.id}`), id: p.id })),
+        ...d.projects.map((p) => (p.liveUrl && (!p.image || p.image.startsWith('https://api.microlink.io')) ? { ...p, image: shot(p.liveUrl) } : p)),
+    ] as ProjectItem[]).filter((p) => !h.includes(p.id)), (p) => p.id, d.order?.projects);
+};
+
+export interface JourneyEntry { item: Milestone; key: string; dynamic: boolean }
+
+export const mergeJourney = (d: DynamicContent): JourneyEntry[] => {
+    const h = d.hidden ?? [];
+    return sortBy([
+        ...JOURNEY_MILESTONES.map((m) => { const key = journeyKey(m); return { item: { ...m, ...ed(d, `j:${key}`) } as Milestone, key, dynamic: false }; }),
+        ...d.journey.map((m) => ({ item: m, key: journeyKey(m), dynamic: true })),
+    ].filter((e) => !h.includes(e.key)), (e) => e.key, d.order?.journey);
+};
+
 export const useContent = () => {
     const [dyn, setDyn] = useState<DynamicContent>(cache ?? empty);
     useEffect(() => {
@@ -49,8 +75,8 @@ export const useContent = () => {
         return () => { subs.delete(setDyn); };
     }, []);
     return useMemo(() => ({
-        projects: ([...FEATURED_PROJECTS, ...dyn.projects.map((p) => (p.liveUrl ? { ...p, image: shot(p.liveUrl) } : p))] as ProjectItem[]).filter((p) => !(dyn.hidden ?? []).includes(p.id)),
-        journey: ([...JOURNEY_MILESTONES, ...dyn.journey] as Milestone[]).filter((m) => !(dyn.hidden ?? []).includes(journeyKey(m))),
+        projects: mergeProjects(dyn),
+        journey: mergeJourney(dyn).map((e) => e.item),
     }), [dyn]);
 };
 
@@ -62,16 +88,22 @@ const api = (path: string, token: string, init?: RequestInit) =>
     });
 const enc = (s: string) => btoa(unescape(encodeURIComponent(s)));
 const dec = (s: string) => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
-const fail = (status: number) => new Error(status === 401 || status === 403 ? 'Invalid Token Or No Write Access' : `GitHub Error ${status}`);
+const fail = async (r: Response) => {
+    const b = (await r.json().catch(() => ({}))) as { message?: string };
+    const why = b.message ? ` (${b.message})` : '';
+    if (r.status === 401) return new Error(`Invalid Or Expired Token${why}`);
+    if (r.status === 403 || r.status === 404) return new Error(`Token Cannot Write To ${REPO}. Needs Contents: Read And Write${why}`);
+    return new Error(`GitHub Error ${r.status}${why}`);
+};
 
 export const readRemote = async (token: string) => {
     const r = await api(`/repos/${REPO}/contents/${FILE}?ref=${BRANCH}`, token);
     if (r.status === 404) {
         const u = await api('/user', token);
-        if (!u.ok) throw fail(u.status);
+        if (!u.ok) throw await fail(u);
         return { content: empty, sha: undefined as string | undefined };
     }
-    if (!r.ok) throw fail(r.status);
+    if (!r.ok) throw await fail(r);
     const j = (await r.json()) as { content: string; sha: string };
     return { content: normalize(JSON.parse(dec(j.content))), sha: j.sha as string | undefined };
 };
@@ -83,7 +115,7 @@ export const writeRemote = async (token: string, content: DynamicContent, _sha: 
         method: 'PUT',
         body: JSON.stringify({ message, content: enc(JSON.stringify(content, null, 2)), branch: BRANCH, ...(sha ? { sha } : {}) }),
     });
-    if (!r.ok) throw fail(r.status);
+    if (!r.ok) throw await fail(r);
     const j = (await r.json()) as { content: { sha: string } };
     cache = content;
     pending = Promise.resolve(content);

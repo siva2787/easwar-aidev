@@ -15,6 +15,7 @@ const LOGOS: Record<string, string[]> = {
   'PyTorch': [DEVICON('pytorch')],
   'scikit-learn': [DEVICON('scikitlearn')],
   'HuggingFace': [SIMPLE('huggingface')],
+  'LLM & RAG Pipelines': [SIMPLE('langchain')],
   'Pandas & NumPy': [DEVICON('pandas'), DEVICON('numpy')],
   'React 18 / 19': [DEVICON('react')],
   'Tailwind CSS': [DEVICON('tailwindcss')],
@@ -40,9 +41,9 @@ const Logo: React.FC<{ name: string; letter: string }> = ({ name, letter }) => {
   return (
     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--line)] bg-white shadow-sm transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
       {!urls ? (
-        <Sparkles className="h-6 w-6 text-[var(--ink)]" />
+        <Sparkles className="h-6 w-6 text-slate-900" />
       ) : failed ? (
-        <span className="font-mono text-xs font-semibold text-[var(--ink-2)]">{letter}</span>
+        <span className="font-mono text-xs font-semibold text-slate-700">{letter}</span>
       ) : (
         <span className={multi ? 'grid grid-cols-2 gap-1' : 'grid'}>
           {urls.map((u) => (
@@ -67,7 +68,7 @@ export const SkillsSection: React.FC = () => {
             const wide = SKILL_GROUPS.length % 2 === 1 && gi === SKILL_GROUPS.length - 1;
             return (
               <Reveal key={g.category} delay={(gi % 2) * 0.08} className={`h-full ${wide ? 'lg:col-span-2' : ''}`}>
-                <div className="flex h-full flex-col rounded-[28px] border border-[var(--line)] bg-[var(--card,var(--bg-2))] p-6 shadow-[0_1px_2px_rgba(0,0,0,.04),0_20px_40px_-28px_rgba(0,0,0,.18)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.28)] sm:p-8">
+                <div className="flex h-full flex-col rounded-[28px] border border-[var(--line)] bg-white dark:bg-black p-6 shadow-[0_1px_2px_rgba(0,0,0,.04),0_20px_40px_-28px_rgba(0,0,0,.18)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.28)] sm:p-8">
                   <div className="flex items-start gap-4">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--ink)] font-mono text-xs font-medium text-[var(--bg)]">{String(gi + 1).padStart(2, '0')}</span>
                     <div className="min-w-0">

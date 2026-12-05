@@ -16,10 +16,34 @@ const cors = (origin: string | null) => ({
 const json = (body: unknown, status: number, origin: string | null) =>
     new Response(JSON.stringify(body), { status, headers: { ...cors(origin), 'Content-Type': 'application/json' } });
 
+const hits = new Map<string, number[]>();
+let globalHits: number[] = [];
+const WINDOW = 10 * 60_000;
+const PER_IP = 3;
+const GLOBAL_PER_HOUR = 30;
+
+const limited = (ip: string) => {
+    const now = Date.now();
+    globalHits = globalHits.filter((t) => now - t < 3_600_000);
+    const mine = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
+    if (hits.size > 5000) hits.clear();
+    if (mine.length >= PER_IP || globalHits.length >= GLOBAL_PER_HOUR) {
+        hits.set(ip, mine);
+        return true;
+    }
+    mine.push(now);
+    globalHits.push(now);
+    hits.set(ip, mine);
+    return false;
+};
+
 Deno.serve(async (req) => {
     const origin = req.headers.get('origin');
     if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(origin) });
     if (req.method !== 'POST') return json({ success: false, message: 'Method not allowed.' }, 405, origin);
+
+    const ip = (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim();
+    if (limited(ip)) return json({ success: false, message: 'Too many messages. Please try again later.' }, 429, origin);
 
     let b: Record<string, unknown>;
     try {

@@ -5,7 +5,7 @@ const facts = [
   { l: 'Role', v: 'AI/ML & Full-Stack Developer' },
   { l: 'Education', v: 'B.Tech, Artificial Intelligence & Data Science' },
   { l: 'College', v: 'Arasu Engineering College, Kumbakonam' },
-  { l: 'Startup', v: 'CEO, StormForge Technologies' },
+  { l: 'Startup', v: 'Founder, StormForge Technologies' },
   { l: 'Location', v: 'Tamil Nadu, India' },
   { l: 'Availability', v: 'Open to internships & opportunities' },
 ];
@@ -22,7 +22,7 @@ export const AboutSection: React.FC<{ onNavigate?: (id: string) => void }> = () 
         <Reveal delay={0.1} className="mt-8 max-w-xl space-y-5 text-pretty">
           <p className="lede">I’m an AI/ML engineer and full-stack developer pursuing a B.Tech in Artificial Intelligence and Data Science.</p>
           <p className="lede">I turn machine-learning models into dependable products, owning the full lifecycle from data and prediction to interface and backend. Recent work includes an adaptive learning platform, an AI-powered resume analyzer and offline-first tools for students.</p>
-          <p className="lede">As CEO of StormForge Technologies, I also design and deliver web and mobile applications for clients.</p>
+          <p className="lede">As Founder of StormForge Technologies, I also design and deliver web and mobile applications for clients.</p>
         </Reveal>
 
         <Reveal delay={0.15} className="max-lg:order-2">

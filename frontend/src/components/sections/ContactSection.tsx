@@ -63,7 +63,7 @@ export const ContactSection: React.FC = () => {
                 <li><a href={P.linkedin} target="_blank" rel="noopener noreferrer" className={iconBtn} aria-label="LinkedIn (opens in new tab)" title="LinkedIn"><LinkedinIcon className="h-5 w-5" /></a></li>
                 <li><a href={P.github} target="_blank" rel="noopener noreferrer" className={iconBtn} aria-label="GitHub (opens in new tab)" title="GitHub"><GithubIcon className="h-5 w-5" /></a></li>
                 <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={iconBtn} aria-label="Instagram (opens in new tab)" title="Instagram"><InstagramIcon className="h-5 w-5" /></a></li>
-                <li><span className={iconBtn} role="img" aria-label={P.location} title={P.location}><MapPin className="h-5 w-5" /></span></li>
+                <li><a href="https://www.google.com/maps/search/?api=1&query=Kumbakonam%2C+Tamil+Nadu" target="_blank" rel="noopener noreferrer" className={iconBtn} aria-label="Location: Kumbakonam, Tamil Nadu (opens in Google Maps)" title="Kumbakonam, Tamil Nadu"><MapPin className="h-5 w-5" /></a></li>
               </ul>
             </Reveal>
           </div>
