@@ -1,5 +1,26 @@
 {
-  "projects": [],
+  "projects": [
+    {
+      "id": "arasumate-v1l-1796455359504",
+      "title": "KΛMPLY – Student Companion App",
+      "category": "Mobile App Development · EdTech · AI",
+      "tagline": "Your Academic Life, Simplified.",
+      "summary": "KΛMPLY is an all-in-one academic companion designed especially for Anna University students. It simplifies student life with smart attendance tracking, academic performance monitoring, CGPA calculations, timetables, study resources, and Sara AI assistance. Built with a focus on an intuitive user experience, offline accessibility, and student-centric features, KΛMPLY brings essential academic tools together in one application.",
+      "highlights": [
+        "Built With JavaScript, CSS, HTML",
+        "Deployed Live And Publicly Accessible",
+        "Open-Source Code Available On GitHub"
+      ],
+      "techStack": [
+        "JavaScript",
+        "CSS",
+        "HTML"
+      ],
+      "image": "https://api.microlink.io/?url=https%3A%2F%2Fkamply-v1.vercel.app%2F&screenshot=true&meta=false&embed=screenshot.url&viewport.width=1440&viewport.height=685",
+      "liveUrl": "https://kamply-v1.vercel.app/",
+      "githubUrl": "https://github.com/siva2787/arasumate-v1l"
+    }
+  ],
   "journey": [],
   "hidden": [
     "arasumate"
